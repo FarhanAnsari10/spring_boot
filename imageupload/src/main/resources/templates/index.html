@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cloudinary Image Vault</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-gradient: radial-gradient(circle at 50% 0%, #1e1b4b 0%, #0f1016 70%, #08080c 100%);
+            --card-bg: rgba(20, 20, 35, 0.65);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --text-primary: #f3f4f6;
+            --text-secondary: #9ca3af;
+            --accent-primary: #818cf8;
+            --accent-secondary: #a78bfa;
+            --accent-gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            --accent-hover-gradient: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            --danger-bg: rgba(239, 68, 68, 0.15);
+            --danger-border: rgba(239, 68, 68, 0.3);
+            --danger-text: #f87171;
+            --danger-btn: #ef4444;
+            --danger-btn-hover: #dc2626;
+            --success-bg: rgba(16, 185, 129, 0.1);
+            --success-border: rgba(16, 185, 129, 0.3);
+            --success-text: #34d399;
+            --warning-bg: rgba(245, 158, 11, 0.1);
+            --warning-border: rgba(245, 158, 11, 0.3);
+            --warning-text: #fbbf24;
+            --font-main: 'Outfit', sans-serif;
+            --font-sub: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background: var(--bg-gradient);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow-x: hidden;
+            line-height: 1.5;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2.5rem 1.5rem;
+        }
+
+        header {
+            margin-bottom: 3rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 1.5rem;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-icon {
+            width: 42px;
+            height: 42px;
+            background: var(--accent-gradient);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #fff;
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.4);
+            animation: pulse 3s infinite alternate;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 20px rgba(99, 102, 241, 0.4); }
+            100% { transform: scale(1.05); box-shadow: 0 0 30px rgba(139, 92, 246, 0.6); }
+        }
+
+        .logo-text h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(to right, #fff, #c7d2fe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-text p {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            font-family: var(--font-sub);
+        }
+
+        .db-badge {
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            color: var(--accent-primary);
+            padding: 0.35rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .db-status-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--success-text);
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 8px var(--success-text);
+        }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2.5rem;
+        }
+
+        @media (min-width: 900px) {
+            .main-layout {
+                grid-template-columns: 380px 1fr;
+            }
+        }
+
+        /* Glass Cards */
+        .glass-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 2rem;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .glass-card:hover {
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.35);
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Form Styling */
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .form-input {
+            width: 100%;
+            background: rgba(10, 10, 15, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+            padding: 0.75rem 1rem;
+            border-radius: 12px;
+            font-family: var(--font-main);
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 10px rgba(99, 102, 241, 0.2);
+            background: rgba(10, 10, 15, 0.6);
+        }
+
+        /* Custom File Upload Container */
+        .file-upload-zone {
+            position: relative;
+            border: 2px dashed rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            padding: 2rem 1.5rem;
+            text-align: center;
+            background: rgba(10, 10, 15, 0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .file-upload-zone:hover {
+            border-color: var(--accent-primary);
+            background: rgba(99, 102, 241, 0.03);
+        }
+
+        .file-upload-zone input[type="file"] {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .upload-icon {
+            font-size: 2rem;
+            color: var(--accent-primary);
+        }
+
+        .upload-text {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .upload-hint {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .file-selected-name {
+            font-size: 0.85rem;
+            color: var(--success-text);
+            font-weight: 600;
+            word-break: break-all;
+            margin-top: 0.25rem;
+            display: none;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 0.85rem;
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            font-family: var(--font-main);
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-primary {
+            background: var(--accent-gradient);
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover-gradient);
+            box-shadow: 0 4px 20px rgba(99, 102, 241, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        /* Alert notifications */
+        .alert {
+            padding: 1rem 1.25rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            animation: slideDown 0.4s ease-out;
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-10px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .alert-success {
+            background: var(--success-bg);
+            border: 1px solid var(--success-border);
+            color: var(--success-text);
+        }
+
+        .alert-error {
+            background: var(--danger-bg);
+            border: 1px solid var(--danger-border);
+            color: var(--danger-text);
+        }
+
+        .alert-warning {
+            background: var(--warning-bg);
+            border: 1px solid var(--warning-border);
+            color: var(--warning-text);
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .alert-warning-title {
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .alert-code-box {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+            padding: 0.75rem;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 0.75rem;
+            width: 100%;
+            overflow-x: auto;
+            white-space: pre;
+            margin-top: 0.5rem;
+        }
+
+        /* Grid for Gallery */
+        .gallery-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .gallery-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .gallery-count {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (min-width: 600px) {
+            .grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width: 1050px) {
+            .grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        /* Gallery Cards */
+        .image-card {
+            background: rgba(20, 20, 30, 0.4);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .image-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(99, 102, 241, 0.3);
+            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.1);
+        }
+
+        .image-wrapper {
+            position: relative;
+            width: 100%;
+            padding-top: 75%; /* 4:3 Aspect Ratio */
+            background: #08080c;
+            overflow: hidden;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .image-wrapper img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .image-card:hover .image-wrapper img {
+            transform: scale(1.08);
+        }
+
+        .image-details {
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            flex-grow: 1;
+        }
+
+        .image-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #fff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .image-meta {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            font-family: var(--font-sub);
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .meta-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .code-val {
+            font-family: monospace;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 0.1rem 0.35rem;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            max-width: 140px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            color: var(--accent-primary);
+        }
+
+        .card-actions {
+            margin-top: auto;
+            padding: 0.75rem 1.25rem 1.25rem;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-sm {
+            padding: 0.5rem 0.75rem;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            text-decoration: none;
+            text-align: center;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.25rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-view {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            flex-grow: 1;
+        }
+
+        .btn-view:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-delete {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger-text);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            width: 38px;
+            height: 38px;
+            flex-shrink: 0;
+            padding: 0;
+        }
+
+        .btn-delete:hover {
+            background: var(--danger-bg);
+            border-color: var(--danger-border);
+            color: #fff;
+        }
+
+        /* Empty state styling */
+        .empty-state {
+            grid-column: 1 / -1;
+            padding: 4rem 2rem;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            border: 1px dashed rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            background: rgba(20, 20, 30, 0.2);
+        }
+
+        .empty-icon {
+            font-size: 3rem;
+            color: rgba(255, 255, 255, 0.1);
+            margin-bottom: 1rem;
+        }
+
+        .empty-state h3 {
+            color: #fff;
+            margin-bottom: 0.5rem;
+            font-size: 1.15rem;
+        }
+
+        .empty-state p {
+            max-width: 400px;
+            margin: 0 auto;
+            font-size: 0.9rem;
+        }
+
+        /* Footer */
+        footer {
+            margin-top: 4rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 1.5rem 0;
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            font-family: var(--font-sub);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="logo-area">
+                <div class="logo-icon">☁</div>
+                <div class="logo-text">
+                    <h1>ImageVault</h1>
+                    <p>Spring Boot & Cloudinary Integration</p>
+                </div>
+            </div>
+            <div class="db-badge">
+                <span class="db-status-dot"></span>
+                <span>H2 Database Connected</span>
+            </div>
+        </header>
+
+        <!-- Notifications -->
+        <div th:if="${success}" class="alert alert-success">
+            <svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
+            <span th:text="${success}">Upload successful!</span>
+        </div>
+
+        <div th:if="${error}" class="alert alert-error">
+            <svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path></svg>
+            <span th:text="${error}">An error occurred.</span>
+        </div>
+
+        <div th:if="${not isConfigured}" class="alert alert-warning">
+            <div class="alert-warning-title">
+                <svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>
+                Cloudinary Credentials Required
+            </div>
+            <p style="font-size: 0.85rem; margin-top: 0.25rem;">
+                To upload images successfully, please populate your Cloudinary credentials inside your 
+                <strong>application.properties</strong> file. Get your credentials from your Cloudinary dashboard.
+            </p>
+            <div class="alert-code-box"># Open: src/main/resources/application.properties
+cloudinary.cloud-name=your_cloud_name_here
+cloudinary.api-key=your_api_key_here
+cloudinary.api-secret=your_api_secret_here</div>
+        </div>
+
+        <!-- Main Workspace -->
+        <div class="main-layout">
+            
+            <!-- Upload Side -->
+            <div class="glass-card">
+                <h2 class="section-title">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                    Upload Image
+                </h2>
+                
+                <form th:action="@{/upload}" method="post" enctype="multipart/form-data">
+                    <input type="hidden" id="base64Image" name="base64Image" required>
+                    <input type="hidden" id="fileName" name="fileName">
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="name">Custom Name (Optional)</label>
+                        <input type="text" id="name" name="name" class="form-input" placeholder="e.g. My Profile Photo">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Select Image File</label>
+                        <div class="file-upload-zone">
+                            <span class="upload-icon">✦</span>
+                            <span class="upload-text">Click to choose image</span>
+                            <span class="upload-hint">Supports PNG, JPG, JPEG, GIF up to 10MB</span>
+                            <input type="file" id="file" accept="image/*" required onchange="handleFileSelect(this)">
+                            <div class="file-selected-name" id="file-name-display"></div>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" id="submit-btn" class="btn btn-primary" th:disabled="${not isConfigured}" th:data-configured="${isConfigured}">
+                        <span>Upload to Cloudinary</span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Gallery Side -->
+            <div class="gallery-container">
+                <div class="gallery-header">
+                    <h2 class="section-title" style="margin-bottom: 0;">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                        Vault Gallery
+                    </h2>
+                    <span class="gallery-count" th:text="${#lists.size(images) + ' images stored'}">0 images stored</span>
+                </div>
+
+                <div class="grid">
+                    <!-- Image Card Loop -->
+                    <div th:each="image : ${images}" class="image-card">
+                        <div class="image-wrapper">
+                            <img th:src="${image.url}" th:alt="${image.name}">
+                        </div>
+                        <div class="image-details">
+                            <h3 class="image-title" th:text="${image.name}">Image Name</h3>
+                            <div class="image-meta">
+                                <div class="meta-row">
+                                    <span>ID in DB:</span>
+                                    <span class="code-val" th:text="${image.id}">1</span>
+                                </div>
+                                <div class="meta-row">
+                                    <span>Cloudinary ID:</span>
+                                    <span class="code-val" th:text="${image.publicId}">cloudinary_public_id</span>
+                                </div>
+                                <div class="meta-row">
+                                    <span>Uploaded:</span>
+                                    <span th:text="${#temporals.format(image.uploadedAt, 'yyyy-MM-dd HH:mm')}">Date</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-actions">
+                            <a th:href="${image.url}" target="_blank" class="btn-sm btn-view">
+                                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                                Open URL
+                            </a>
+                            <form th:action="@{/delete/{id}(id=${image.id})}" method="post" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete this image from Cloudinary and the database?');">
+                                <button type="submit" class="btn-sm btn-delete" title="Delete Image">
+                                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Empty State (When no images) -->
+                    <div th:if="${#lists.isEmpty(images)}" class="empty-state">
+                        <span class="empty-icon">☁</span>
+                        <h3>No images uploaded yet</h3>
+                        <p>Upload your first image using the panel on the left. The image details will be stored in H2 database and the file stored on Cloudinary.</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <p>Built with Spring Boot 3.x, Thymeleaf, Spring Data JPA, H2 Database & Cloudinary API</p>
+        </footer>
+    </div>
+
+    <script>
+        function handleFileSelect(input) {
+            const display = document.getElementById('file-name-display');
+            const base64Input = document.getElementById('base64Image');
+            const fileNameInput = document.getElementById('fileName');
+            const submitBtn = document.getElementById('submit-btn');
+            
+            if (input.files && input.files.length > 0) {
+                const file = input.files[0];
+                display.textContent = 'Selected: ' + file.name;
+                display.style.display = 'block';
+                
+                // Disable submit button while converting
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    base64Input.value = e.target.result;
+                    fileNameInput.value = file.name;
+                    // Re-enable submit button if credentials are configured
+                    if (submitBtn) {
+                        const isConfigured = submitBtn.getAttribute('data-configured') === 'true';
+                        submitBtn.disabled = !isConfigured;
+                    }
+                };
+                reader.onerror = function(error) {
+                    console.error('Error reading file: ', error);
+                    alert('Error reading image file');
+                    if (submitBtn) {
+                        const isConfigured = submitBtn.getAttribute('data-configured') === 'true';
+                        submitBtn.disabled = !isConfigured;
+                    }
+                };
+                reader.readAsDataURL(file);
+            } else {
+                display.textContent = '';
+                display.style.display = 'none';
+                base64Input.value = '';
+                fileNameInput.value = '';
+            }
+        }
+    </script>
+</body>
+</html>
